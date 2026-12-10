@@ -1,0 +1,108 @@
+%---------- Inleiding ---------------------------------------------------------
+
+\section{Inleiding}%
+\label{sec:inleiding}
+
+Met slimme apparaten, mediaservers en zelf gehoste diensten draaien steeds meer thuisgebruikers hun eigen IT-infrastructuur, een zogenaamd \emph{homelab}. Het beheer ervan ligt aan de eigenaar. Er is meestal geen monitoring en geen herstelplan, terwijl anderen, zoals gezinsleden wel op de services rekenen. Daardoor wordt het belangrijk om de beschikbaarheid en betrouwbaarheid van deze infrastructuur te verbeteren.
+
+\paragraph{Probleemstelling (casus).} De casus van dit onderzoek is de volgende.
+
+\begin{boxcasus}
+    Een thuisgebruiker met IT-kennis beheert een Linux-homelab op beperkte hardware. Daarop draaien diensten waar het huishouden dagelijks van afhangt, zoals een Nextcloud-instantie, Home Assistant en een DNS-server. Het beheer gebeurt handmatig en er is geen monitoring. Storingen worden pas opgemerkt wanneer iemand in het huishouden klaagt, en het herstel duurt lang en is niet efficiënt. Ook is de beveiliging van de server zwak.
+\end{boxcasus}
+
+De doelgroep zijn thuisgebruikers en IT-kenners die zelf infrastructuur beheren en daarvoor geen professioneel beheerteam of budget hebben.
+
+\paragraph{Onderzoeksvraag.} De centrale onderzoeksvraag luidt:
+
+\begin{boxhoofd}
+    \textbf{Hoe kan een Linux homelab worden geconfigureerd met automatisering en observability, zodat deze voldoet aan enterprise-levels van beschikbaarheid en zelfherstellend vermogen, ondanks beperkte resources?}
+\end{boxhoofd}
+
+Deze vraag wordt beantwoord via deelvragen over het probleemdomein en het oplossingsdomein.
+
+\paragraph{Deelvragen over het probleemdomein.}
+
+\begin{boxprobleem}
+    \begin{enumerate}
+        \item Wat is het verschil in hersteltijd (\emph{recovery time}) tussen een handmatig beheerde homelab en een geautomatiseerde Linux-infrastructuur bij storingen?
+        \item Welke beveiligingsrisico's schuilen er het vaakst bij homelab-infrastructuren en kleine domotica apparaten?
+        \item Hoe kunnen we de eigenaar laten weten wanneer er iets fout loopt binnen de homelab-infrastructuur?
+    \end{enumerate}
+\end{boxprobleem}
+
+\paragraph{Deelvragen over het oplossingsdomein.}
+
+\begin{boxoplossing}
+    \begin{enumerate}
+        \item Welke tools worden gebruikt om een homelab te automatiseren, en hoe zetten we Ansible en Terraform op voor automatische configuratie en herstel?
+        \item Welke security-tools kunnen gebruikt worden in de geautomatiseerde stack om de beveiliging van de infrastructuur te garanderen?
+        \item Hoe zetten we monitoring- en observability-tools zoals Prometheus, Grafana en Uptime Kuma op en koppelen we die aan alerting?
+    \end{enumerate}
+\end{boxoplossing}
+
+\paragraph{Onderzoeksdoelstelling.} Het concrete eindresultaat is een proof-of-concept: een volledig gedocumenteerde implementatie van een geautomatiseerd en beveiligd Linux-homelab, samen met een vergelijking van de gemeten hersteltijden ten opzichte van de handmatig beheerde situatie. De bachelorproef is geslaagd als de volledige omgeving vanuit code kan worden heropgebouwd, storingen automatisch worden gedetecteerd en gemeld, de gemeten hersteltijd aantoonbaar korter is dan bij handmatig beheer, en het resultaat gedocumenteerd is zodat anderen het kunnen hergebruiken.
+
+%---------- Stand van zaken ---------------------------------------------------
+
+\section{Literatuurstudie}%
+\label{sec:literatuurstudie}
+
+\subsection{Probleemdomein: betrouwbaarheid, risico's en hersteltijd}
+
+Betrouwbaarheid en beveiliging hangen sterk samen. \textcite{Adkins2020} beschrijven in \emph{Building Secure and Reliable Systems} dat automatisering cruciaal is om betrouwbaarheid, veiligheid en beschikbaarheid van systemen te garanderen, en dat er verschillende manieren en tools bestaan om dit te realiseren. Ook de \emph{Site Reliability Engineering}-aanpak van Google zegt dat betrouwbaarheid een probleem is dat je meetbaar maakt en systematisch moet aanpakken \autocite{Beyer2016}.
+
+Om beschikbaarheid meetbaar te maken, wordt gebruikgemaakt van de \emph{Recovery Time Objective} (RTO). Het NIST beschrijft dit als de overeengekomen tijd waarbinnen een systeem hersteld moet zijn na een onderbreking, voordat de impact voor gebruikers onacceptabel wordt \autocite{NISTRTO}.
+
+Wat de risico's betreft, houdt het OWASP-project rond het Internet of Things een lijst bij van de meest voorkomende kwetsbaarheden bij verbonden toestellen, waarmee rekening moet worden gehouden \autocite{OWASPIoT}. Deze lijst is interessant voor homelabs, die vaak slimme apparaten en domotica combineren met zelf gehoste services.
+
+Een onderzoek van \textcite{Tamburri2020} naar monitoring in de professionele IT toont dat het niveau van automatisering en responsiviteit sterk samenhangt met de gebruikte monitoring, dat monitoring vaak met eenvoudige technologie gebeurt en dat incidenten vaker door klanten dan door de eigenaars van de toepassing worden ontdekt. Dit is precies de situatie van mijn casus: de beheerder van het homelab merkt problemen pas wanneer zijn gebruikers klagen.
+
+\subsection{Oplossingsdomein: automatisering en observability}
+
+\emph{Infrastructure as Code} laat toe om infrastructuur te beschrijven en reproduceerbaar uit te rollen. Met Ansible schrijf je de gewenste configuratie van systemen in \emph{playbooks} en is daarom een handige manier om homelab-infrastructuur betrouwbaar te automatiseren \autocite{AnsiblePlaybooks}. Terraform wordt gebruikt om infrastructuur, zoals virtuele machines, te provisioneren \autocite{TerraformIntro}.
+
+Voor observability volgt Prometheus metrics op waarin tijdreeksen worden verzameld en waarop regels voor alerting kunnen worden ingesteld \autocite{Prometheus}. Grafana visualiseert deze gegevens in dashboards \autocite{Grafana}, en Uptime Kuma is een lichte, zelf gehoste tool om de bereikbaarheid van bepaalde services te controleren \autocite{UptimeKuma}. Dit onderzoek bouwt hierop voort door deze services te combineren op beperkte hardware en het effect op de hersteltijd te meten.
+
+%---------- Methodologie ------------------------------------------------------
+
+\section{Methodologie}%
+\label{sec:methodologie}
+
+Het onderzoek bestaat uit een literatuurstudie, een proof-of-concept en een vergelijking. Elke deelvraag heeft zijn eigen aanpak.
+
+\begin{enumerate}
+    \item \textbf{Literatuurstudie en risicoanalyse} (deelvragen probleemdomein 2 en 3). Op basis van de vakliteratuur (OWASP, NIST, Google SRE) zal een risicolijst voor het homelab opgesteld worden. Er wordt ook onderzocht via welke manieren (bv.\ e-mail, chat of pushmeldingen) de beheerder het best gewaarschuwd wordt.
+    \item \textbf{Nulmeting} (deelvraag probleemdomein 1). Een handmatig beheerd Linux-homelab met de services uit de casus wordt opgezet op beperkte hardware. Er wordt gedocumenteerd hoe de omgeving wordt geconfigureerd en hoe herstel handmatig verloopt.
+    \item \textbf{Proof-of-concept} (deelvragen oplossingsdomein 1 tot 3). Dezelfde omgeving wordt volledig geautomatiseerd met Ansible en Terraform. Daar komen security tools (bv.\ fail2ban) en de monitoring software zoals Prometheus, Grafana en Uptime Kuma, met alerting bij.
+    \item \textbf{Experimenten met foutinjectie.} In beide omgevingen worden dezelfde storingen herhaald uitgevoerd, zoals het stoppen van een dienst, een volle schijf of verlies van netwerkverbinding. Per scenario worden de detectietijd en de hersteltijd gemeten, zodat de resultaten vergelijkbaar zijn.
+    \item \textbf{Analyse en rapportering.} De metingen worden vergeleken en bekeken met de RTO-doelstellingen. Het resultaat wordt samengebracht in en een handleiding.
+\end{enumerate}
+
+\paragraph{Tools.} Linux (bv.\ Debian of Ubuntu Server), Ansible, Terraform, Prometheus, Grafana, Uptime Kuma, Git en GitHub, en één tot drie mini-pc's of single-board computers.
+
+\paragraph{Tijdschatting.} Onderstaande planning is een eerste inschatting.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{@{}llp{6.5cm}@{}}
+        \toprule
+        \textbf{Fase} & \textbf{Duur} & \textbf{Deliverable} \\
+        \midrule
+        Literatuurstudie / risicoanalyse & 3 weken & Risicolijst en keuze van tools \\
+        Nulmeting & 2 weken & Handmatig homelab metingen \\
+        Proof-of-concept & 4 weken & Geautomatiseerde, bewaakte en beveiligde stack opzetten \\
+        Experimenten & 2 weken & Meten detectie en hersteltijd \\
+        Analyse & 3 weken & Bachelorproef uitwerken met aanbevelingen \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%---------- Verwachte resultaten ----------------------------------------------
+
+\section{Verwacht resultaat, conclusie}%
+\label{sec:verwachte_resultaten}
+
+Verwacht wordt dat de geautomatiseerde omgeving de hersteltijd sterk verkort ten opzichte van het handmatig beheerd homelab, omdat configuratie reproduceerbaar is en storingen automatisch worden gedetecteerd en gemeld in plaats van door gebruikers te worden ontdekt.
+
+De verwachte conclusie is dat een homelab met beperkte resources via automatisering en observability een hogere betrouwbaarheid kan bereiken. De meerwaarde voor de doelgroep is een betere aanpak om hun eigen infrastructuur te automatiseren, te beveiligen en te bewaken.
